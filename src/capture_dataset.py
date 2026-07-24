@@ -23,6 +23,7 @@ os.makedirs("data/labeled", exist_ok=True)
 file_exists = os.path.isfile(OUTPUT_CSV)
 csv_file = open(OUTPUT_CSV, mode='a', newline='')
 csv_writer = csv.writer(csv_file)
+
 if not file_exists:
     header = ["label"]
     for i in range(21):
@@ -43,6 +44,7 @@ landmarker = vision.HandLandmarker.create_from_options(options)
 cap = cv2.VideoCapture(0)
 cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
 cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+
 if not cap.isOpened():
     print("error: could not open webcam")
     exit()
