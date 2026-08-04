@@ -7,9 +7,14 @@ import joblib
 from mediapipe.tasks.python import vision
 from mediapipe.tasks.python.core.base_options import BaseOptions
 from utils import normalize_landmarks_array
+from pythonosc.udp_client import SimpleUDPClient
 
 MODEL_PATH = "src/hand_landmarker.task"
 CLASSIFIER_PATH = "models/gesture_classifier.joblib"
+
+OSC_IP = "127.0.0.1"
+OSC_PORT = 9000
+osc_client = SimpleUDPClient(OSC_IP, OSC_PORT)
 
 # load trained classifier
 model = joblib.load(CLASSIFIER_PATH)
@@ -35,7 +40,7 @@ if not cap.isOpened():
 
 start_time = time.time()
 
-print("running live inference. press 'q' to quit.")
+print(f"Sending OSC to {OSC_IP}:{OSC_PORT}. Press 'q' to quit.")
 
 while cap.isOpened():
     success, frame = cap.read()
@@ -60,10 +65,14 @@ while cap.isOpened():
         
         prediction_text = f"{pred_label} ({confidence:.2f})"
 
+        osc_client.send_message("/gesture", [pred_label, float(confidence)])
+        
         h, w, _ = frame.shape
         for lm in hand_landmarks:
             cx, cy = int(lm.x * w), int(lm.y * h)
             cv2.circle(frame, (cx, cy), 4, (0, 255, 0), -1)
+    else:
+        osc_client.send_message("/gesture/label", ["none", 0.0]) 
     
     cv2.putText(frame, prediction_text, (10, 30),
                 cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 255, 255), 2)
